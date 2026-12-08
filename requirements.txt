@@ -1,0 +1,3 @@
+# Core dependency for generating styled Monthly Reconciliation Statements (.xlsx)
+# Standard library modules used: sqlite3, http.server, json, decimal, pathlib, urllib, webbrowser
+xlsxwriter>=3.1.0

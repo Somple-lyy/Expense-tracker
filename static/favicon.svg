@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#244B82"/>
+      <stop offset="100%" stop-color="#0F2342"/>
+    </linearGradient>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FBBF24"/>
+      <stop offset="100%" stop-color="#D97706"/>
+    </linearGradient>
+    <filter id="cardShadow" x="-10%" y="-10%" width="125%" height="125%">
+      <feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#071121" flood-opacity="0.38"/>
+    </filter>
+  </defs>
+
+  <!-- 圆角深蓝金融底板 -->
+  <rect x="12" y="12" width="232" height="232" rx="54" fill="url(#bgGrad)"/>
+  <rect x="15" y="15" width="226" height="226" rx="51" fill="none" stroke="#ffffff" stroke-opacity="0.14" stroke-width="4"/>
+
+  <!-- 白色银行对账单卡片 -->
+  <g filter="url(#cardShadow)">
+    <rect x="50" y="42" width="132" height="162" rx="18" fill="#F8FAFC"/>
+    <!-- 顶部深蓝账单页眉 -->
+    <path d="M50 60 C50 50.059 58.059 42 68 42 H164 C173.941 42 182 50.059 182 60 V74 H50 V60 Z" fill="#1D4ED8"/>
+    <circle cx="70" cy="58" r="5" fill="#93C5FD"/>
+    <rect x="84" y="54" width="58" height="8" rx="4" fill="#EFF6FF" opacity="0.9"/>
+
+    <!-- 账单收支条目线 -->
+    <rect x="68" y="94" width="54" height="10" rx="5" fill="#64748B"/>
+    <rect x="134" y="94" width="30" height="10" rx="5" fill="#10B981"/>
+
+    <rect x="68" y="120" width="62" height="10" rx="5" fill="#64748B"/>
+    <rect x="140" y="120" width="24" height="10" rx="5" fill="#EF4444"/>
+
+    <rect x="68" y="146" width="44" height="10" rx="5" fill="#64748B"/>
+    <rect x="126" y="146" width="38" height="10" rx="5" fill="#10B981"/>
+
+    <rect x="68" y="174" width="60" height="8" rx="4" fill="#CBD5E1"/>
+  </g>
+
+  <!-- 右下角金色人民币徽章 -->
+  <g filter="url(#cardShadow)">
+    <circle cx="176" cy="176" r="48" fill="url(#goldGrad)"/>
+    <circle cx="176" cy="176" r="41" fill="none" stroke="#FEF3C7" stroke-opacity="0.55" stroke-width="3"/>
+    <!-- 清晰加粗的 ¥ 符号 -->
+    <path d="M158 153 L176 175 L194 153 M176 173 V201 M161 178 H191 M161 189 H191"
+          fill="none" stroke="#FFFFFF" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

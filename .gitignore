@@ -1,0 +1,6 @@
+﻿data/
+报表/
+__pycache__/
+*.db
+*.xlsx
+*.lnk

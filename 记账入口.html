@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Personal Monthly Reconciliation Ledger</title>
+  <link rel="icon" href="./static/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/svg+xml" href="./static/favicon.svg" />
+  <link rel="stylesheet" href="./static/style.css" />
+</head>
+
+<body>
+  <div class="app-shell">
+    <!-- Topbar: Brand + Month Navigation + Language Toggle / Backup / Excel Export -->
+    <header class="topbar">
+      <div class="brand">
+        <img src="./static/favicon.svg" alt="Monthly Ledger Icon" data-i18n-alt="brandIconAlt" class="brand-icon-img" />
+        <div>
+          <div class="brand-title-row">
+            <h1 class="brand-title" data-i18n="brandTitle">Monthly Reconciliation Ledger</h1>
+            <span id="storageModeBadge" class="storage-badge">● Local Storage Ready</span>
+          </div>
+          <p class="brand-sub" data-i18n="brandSub">
+            Monthly Reconciliation · Auto Carry-Forward · Bank-Style Statement
+          </p>
+        </div>
+      </div>
+
+      <div class="month-nav" aria-label="Statement Month Navigation" data-i18n-aria-label="monthNavAria">
+        <button type="button" id="prevMonthBtn" class="btn btn-ghost" title="Previous Month" data-i18n="prevMonthBtn"
+          data-i18n-title="prevMonthTitle">
+          ◀ Prev
+        </button>
+        <input type="month" id="monthPicker" class="month-input" aria-label="Select Month"
+          data-i18n-aria-label="selectMonthAria" />
+        <button type="button" id="currentMonthBtn" class="btn btn-ghost" title="Jump to Current Month"
+          data-i18n="currentMonthBtn" data-i18n-title="currentMonthTitle">
+          This Month
+        </button>
+        <button type="button" id="nextMonthBtn" class="btn btn-ghost" title="Next Month" data-i18n="nextMonthBtn"
+          data-i18n-title="nextMonthTitle">
+          Next ▶
+        </button>
+        <select id="recordedMonthsSelect" class="recorded-select" aria-label="Jump to Recorded Month"
+          data-i18n-aria-label="recordedMonthsAria">
+          <option value="">Recorded Months...</option>
+        </select>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" id="langToggleBtn" class="btn btn-lang-toggle" title="切换为中文 (Switch to Chinese)"
+          aria-label="切换为中文 (Switch to Chinese)">
+          <span class="lang-opt active" data-lang-opt="en">EN</span>
+          <span class="lang-opt" data-lang-opt="zh">中文</span>
+        </button>
+        <button type="button" id="backupExportBtn" class="btn btn-ghost" title="Export local JSON backup file"
+          data-i18n="backupExportBtn" data-i18n-title="backupExportTitle">
+          Backup Data
+        </button>
+        <label class="btn btn-ghost file-btn-label" title="Restore data from local JSON backup file"
+          data-i18n-title="backupImportTitle">
+          <span data-i18n="backupImportBtn">Import Backup</span>
+          <input type="file" id="backupImportInput" accept=".json,application/json" class="sr-only" />
+        </label>
+        <button type="button" id="exportExcelBtn" class="btn btn-primary">
+          <span data-i18n="exportExcelBtn">Export Monthly Excel</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 4-Card Monthly Reconciliation KPIs -->
+    <section class="kpi-grid" aria-label="Monthly Reconciliation Overview" data-i18n-aria-label="kpiGridAria">
+      <!-- 1. Opening Balance -->
+      <article class="kpi-card" id="openingCard">
+        <div class="kpi-header">
+          <span class="kpi-label" data-i18n="kpiOpeningLabel">Opening Balance</span>
+          <span id="openingSourceBadge" class="badge badge-auto">Auto Rollover</span>
+        </div>
+        <div class="kpi-value" id="openingBalanceText">¥0.00</div>
+        <div class="kpi-footer">
+          <button type="button" id="editOpeningBtn" class="btn-inline-edit" data-i18n="editOpeningBtn">
+            ✎ Edit Opening
+          </button>
+          <button type="button" id="resetOpeningBtn" class="link-btn link-btn-muted hidden" data-i18n="resetOpeningBtn">
+            Restore Rollover
+          </button>
+        </div>
+      </article>
+
+      <!-- 2. Monthly Income -->
+      <article class="kpi-card">
+        <div class="kpi-header">
+          <span class="kpi-label" data-i18n="kpiIncomeLabel">Monthly Income (Credit +)</span>
+          <span id="incomeCountText" class="kpi-count">0 entries</span>
+        </div>
+        <div class="kpi-value text-income" id="totalIncomeText">+¥0.00</div>
+        <div class="kpi-footer kpi-hint" data-i18n="kpiIncomeHint">Added to monthly closing balance</div>
+      </article>
+
+      <!-- 3. Monthly Expense -->
+      <article class="kpi-card">
+        <div class="kpi-header">
+          <span class="kpi-label" data-i18n="kpiExpenseLabel">Monthly Expense (Debit -)</span>
+          <span id="expenseCountText" class="kpi-count">0 entries</span>
+        </div>
+        <div class="kpi-value text-expense" id="totalExpenseText">-¥0.00</div>
+        <div class="kpi-footer kpi-hint" data-i18n="kpiExpenseHint">Deducted from monthly closing balance</div>
+      </article>
+
+      <!-- 4. Closing Balance = Next Month Opening -->
+      <article class="kpi-card kpi-card-closing">
+        <div class="kpi-header">
+          <span class="kpi-label" data-i18n="kpiClosingLabel">Closing Balance</span>
+          <span id="netChangeBadge" class="badge badge-closing">Net ¥0.00</span>
+        </div>
+        <div class="kpi-value" id="closingBalanceText">¥0.00</div>
+        <div class="kpi-footer">
+          <span id="carryForwardHint">Auto carried forward to next month</span>
+          <button type="button" id="jumpNextMonthBtn" class="link-btn link-btn-light" data-i18n="jumpNextMonthBtn">
+            Next Month ▶
+          </button>
+        </div>
+      </article>
+    </section>
+
+    <!-- Main Workspace: Quick Entry Panel + Statement & Purpose Summary -->
+    <main class="workspace">
+      <!-- Left Sticky Quick Entry Panel -->
+      <aside class="entry-panel" aria-label="Quick Entry Panel" data-i18n-aria-label="entryPanelAria">
+        <div class="panel-card sticky-card">
+          <div class="panel-header">
+            <h2 data-i18n="entryPanelTitle">Quick Entry</h2>
+            <span class="panel-tag" data-i18n="entryPanelTag">Press Enter to Save</span>
+          </div>
+
+          <form id="txEntryForm" autocomplete="off">
+            <!-- 1. Type -->
+            <div class="form-group">
+              <label class="form-label" data-i18n="fieldTypeLabel">Type</label>
+              <div class="segmented-control" role="radiogroup" aria-label="Transaction Type"
+                data-i18n-aria-label="txTypeAria">
+                <button type="button" class="seg-btn active-expense" data-tx-type="expense" id="typeExpenseBtn"
+                  data-i18n="segExpense">
+                  Expense (-)
+                </button>
+                <button type="button" class="seg-btn" data-tx-type="income" id="typeIncomeBtn" data-i18n="segIncome">
+                  Income (+)
+                </button>
+              </div>
+            </div>
+
+            <!-- 2. Date -->
+            <div class="form-group">
+              <label for="txDateInput" class="form-label" data-i18n="fieldDateLabel">Date</label>
+              <input type="date" id="txDateInput" class="form-control" required />
+            </div>
+
+            <!-- 3. Amount -->
+            <div class="form-group">
+              <label for="txAmountInput" class="form-label" data-i18n="fieldAmountLabel">Amount (¥)</label>
+              <div class="input-prefix-wrap input-amount-lg">
+                <span class="currency-prefix">¥</span>
+                <input type="text" inputmode="decimal" id="txAmountInput" placeholder="0.00" required />
+              </div>
+            </div>
+
+            <!-- 4. Purpose -->
+            <div class="form-group">
+              <label for="txPurposeInput" class="form-label" data-i18n="fieldPurposeLabel">Purpose</label>
+              <input type="text" id="txPurposeInput" class="form-control" list="purposeDatalist" maxlength="60"
+                placeholder="e.g., Dining, Rent, Groceries, Salary..." data-i18n-placeholder="purposePlaceholder"
+                required />
+              <datalist id="purposeDatalist"></datalist>
+
+              <!-- Frequent Purpose Quick Chips -->
+              <div id="purposeChipsWrap" class="purpose-chips-wrap hidden">
+                <span class="chips-caption" data-i18n="chipsCaption">Frequent (click to fill):</span>
+                <div id="purposeChipsList" class="purpose-chips"></div>
+              </div>
+            </div>
+
+            <button type="submit" id="submitTxBtn" class="btn btn-submit-expense btn-block">
+              Add Expense (Enter)
+            </button>
+          </form>
+        </div>
+      </aside>
+
+      <!-- Right: Bank-Style Monthly Statement & Purpose Summary -->
+      <section class="statement-area">
+        <!-- Chronological Transaction Table -->
+        <div class="panel-card">
+          <div class="statement-toolbar">
+            <div>
+              <h2 id="statementTableTitle">Monthly Transaction Statement</h2>
+              <p class="toolbar-sub" id="statementCountSub">Chronological ledger with running balance</p>
+            </div>
+
+            <div class="toolbar-filters">
+              <div class="filter-pills" role="group" aria-label="Filter by transaction type"
+                data-i18n-aria-label="filterGroupAria">
+                <button type="button" class="pill-btn active" data-filter="all" data-i18n="filterAll">All</button>
+                <button type="button" class="pill-btn" data-filter="expense" data-i18n="filterExpense">
+                  Expense
+                </button>
+                <button type="button" class="pill-btn" data-filter="income" data-i18n="filterIncome">Income</button>
+              </div>
+              <input type="search" id="purposeSearchInput" class="search-input" placeholder="Search purpose..."
+                aria-label="Search purpose" data-i18n-placeholder="searchPlaceholder"
+                data-i18n-aria-label="searchAria" />
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="ledger-table">
+              <thead>
+                <tr>
+                  <th class="col-seq" data-i18n="thSeq">#</th>
+                  <th class="col-date" data-i18n="thDate">Date</th>
+                  <th class="col-type" data-i18n="thType">Type</th>
+                  <th class="col-purpose" data-i18n="thPurpose">Purpose</th>
+                  <th class="col-money" data-i18n="thExpense">Expense (-)</th>
+                  <th class="col-money" data-i18n="thIncome">Income (+)</th>
+                  <th class="col-money" data-i18n="thBalance">Balance</th>
+                  <th class="col-actions" data-i18n="thActions">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="ledgerTableBody"></tbody>
+              <tfoot id="ledgerTableFoot"></tfoot>
+            </table>
+          </div>
+        </div>
+
+        <!-- Bottom Summary by Purpose -->
+        <div class="panel-card">
+          <div class="panel-header">
+            <h2 data-i18n="summaryTitle">Monthly Summary by Purpose</h2>
+            <span class="panel-tag" data-i18n="summaryTag">Included at bottom of Excel report</span>
+          </div>
+          <div id="purposeSummaryContainer" class="purpose-summary-body"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Set / Edit Opening Balance Modal -->
+  <div id="openingModalBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true"
+    aria-labelledby="openingModalTitle">
+    <div class="modal-card">
+      <div class="panel-header">
+        <h3 id="openingModalTitle">Set Opening Balance</h3>
+        <button type="button" id="closeOpeningModalBtn" class="icon-close-btn" aria-label="Close"
+          data-i18n-aria-label="closeAria">
+          ✕
+        </button>
+      </div>
+      <form id="openingModalForm" autocomplete="off">
+        <p id="openingModalHint" class="modal-desc" data-i18n="openingModalHint">
+          Once set, the closing balance is automatically calculated as "Opening + Income - Expense" and carried forward
+          to next month.
+        </p>
+
+        <div class="form-group">
+          <label for="openingModalInput" class="form-label" data-i18n="openingModalInputLabel">
+            Opening Balance (¥)
+          </label>
+          <div class="input-prefix-wrap input-amount-lg">
+            <span class="currency-prefix">¥</span>
+            <input type="text" inputmode="decimal" id="openingModalInput" placeholder="0.00" required />
+          </div>
+          <div id="openingPrevRefText" class="field-sub-hint">Previous month closing reference: ¥0.00</div>
+        </div>
+
+        <div class="modal-actions modal-actions-split">
+          <button type="button" id="modalResetOpeningBtn" class="btn btn-ghost hidden" data-i18n="resetOpeningBtn">
+            Restore Rollover
+          </button>
+          <div class="modal-actions-right">
+            <button type="button" id="cancelOpeningModalBtn" class="btn btn-ghost" data-i18n="cancelBtn">
+              Cancel
+            </button>
+            <button type="submit" class="btn btn-primary" data-i18n="saveOpeningBtn">
+              Save Opening Balance
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit Single Transaction Modal -->
+  <div id="editModalBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true"
+    aria-labelledby="editModalTitle">
+    <div class="modal-card">
+      <div class="panel-header">
+        <h3 id="editModalTitle" data-i18n="editModalTitle">Edit Transaction</h3>
+        <button type="button" id="closeEditModalBtn" class="icon-close-btn" aria-label="Close"
+          data-i18n-aria-label="closeAria">
+          ✕
+        </button>
+      </div>
+      <form id="editTxForm" autocomplete="off">
+        <input type="hidden" id="editTxId" />
+
+        <div class="form-group">
+          <label class="form-label" data-i18n="fieldTypeLabel">Type</label>
+          <div class="segmented-control">
+            <button type="button" class="seg-btn" data-edit-type="expense" id="editTypeExpenseBtn"
+              data-i18n="segExpense">
+              Expense (-)
+            </button>
+            <button type="button" class="seg-btn" data-edit-type="income" id="editTypeIncomeBtn" data-i18n="segIncome">
+              Income (+)
+            </button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="editDateInput" class="form-label" data-i18n="fieldDateLabel">Date</label>
+          <input type="date" id="editDateInput" class="form-control" required />
+        </div>
+
+        <div class="form-group">
+          <label for="editAmountInput" class="form-label" data-i18n="fieldAmountLabel">Amount (¥)</label>
+          <div class="input-prefix-wrap">
+            <span class="currency-prefix">¥</span>
+            <input type="text" inputmode="decimal" id="editAmountInput" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="editPurposeInput" class="form-label" data-i18n="fieldPurposeLabel">Purpose</label>
+          <input type="text" id="editPurposeInput" class="form-control" list="purposeDatalist" maxlength="60"
+            required />
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" id="cancelEditModalBtn" class="btn btn-ghost" data-i18n="cancelBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary" data-i18n="saveEditBtn">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script src="./static/app.js"></script>
+</body>
+
+</html>
